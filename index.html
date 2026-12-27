@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<!--
+Short title: Wright 3.0
+Full title: Mathematical population genetics simulator: Sewall Wright (1922-1948)
+Comment: This simulator was created using Claude Opus 5.6 in December 2026 by Professor Joe Cain. It extends Wright 2.0 and is based on Sewall Wright’s publications between 1922-1948 as published in William Provine (ed) (1986). Evolution: Selected Papers. This simulator is Creative Commons CC BY-NC-ND 4.0.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wright 3.0: Sewall Wright’s Population Genetics Simulation</title>
+<meta name="description" content="A free interactive simulation of Sewall Wright’s population genetics models, 1922 to 1948: genetic drift, selection, mutation and migration.">
+<meta name="author" content="Professor Joe Cain">
+<link rel="canonical" href="https://profjoecain.net/aa-wright-3-mathematical-population-genetics/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": ["SoftwareApplication", "LearningResource"], "@id": "https://profjoecain.net/aa-wright-3-mathematical-population-genetics/#app", "name": "Wright 3.0", "alternateName": "Wright 3.0: Sewall Wright’s Population Genetics Simulation", "description": "A free interactive simulation of Sewall Wright’s population genetics models, 1922 to 1948: genetic drift, selection, mutation and migration.", "url": "https://profjoecain.net/aa-wright-3-mathematical-population-genetics/", "mainEntityOfPage": "https://profjoecain.net/wright-3-mathematical-population-genetics-interactive-simulation/", "softwareVersion": "3.0", "applicationCategory": "EducationalApplication", "operatingSystem": "Any (runs in a web browser)", "isAccessibleForFree": true, "inLanguage": "en-GB", "copyrightYear": 2026, "dateCreated": "2026-12", "learningResourceType": "Interactive simulation", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "GBP"}, "author": {"@type": "Person", "name": "Professor Joe Cain", "url": "https://profjoecain.net/", "sameAs": "https://orcid.org/0000-0003-1113-5157"}, "license": "https://creativecommons.org/licenses/by-nc-nd/4.0/"}</script>
+<meta name="claude:search" content="An interactive simulator of Sewall Wright's population genetics models from 1922 to 1948. You set population size, selection, dominance, mutation and migration, run many replicate populations, and watch gene frequency drift on a large line chart with the mean and the deterministic expectation. Smaller charts compare heterozygosis decay and the final spread of gene frequencies with Wright's own formulas. It works like a genetic drift or Wright-Fisher model lab.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm laboratory instrument; exact, plain words for a non-coder.
+   IDEA: a page from a 1930s genetics journal brought to life, a figure of many drifting populations.
+   PICTURE: the large chart of gene frequency in replicate populations, mean line and theory line.
+   COLOUR and TYPE: UCL brand palette (dark purple #361A54, white #FAFAFA, bright purple #993BFF, mid purple #BA82FF, light purple #DDBDFF, pale purple #EEDEFF, heritage blue #30D6FF), light-to-dark order kept; bright purple on white, mid purple on dark purple; Space Grotesk headings, Inter text.
+   LAYOUT: title, then chart with controls beside it (stacked on phones), results, two check charts, notes. */
+:root{color-scheme:light dark;--bg:light-dark(#fafafa,#361a54);--ink:light-dark(#361a54,#fafafa);--mute:light-dark(#6a5585,#ddbdff);--line:light-dark(#ddbdff,#5c3d82);--mint:light-dark(#eedeff,#4b2a73);--minti:light-dark(#361a54,#eedeff);--th:light-dark(#993bff,#ba82ff);--rep:light-dark(rgba(54,26,84,.45),rgba(238,222,255,.42));--acc:light-dark(#993bff,#ba82ff);--acci:light-dark(#ffffff,#361a54);--field:light-dark(#ffffff,#2a1442)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4.4vw,48px);font-weight:700}
+h2{font-size:24px;font-weight:700;margin-bottom:10px}
+h3{font-size:17px;font-weight:500;margin-bottom:6px}
+.band{padding:clamp(22px,3.4vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{color:var(--mute);max-width:70ch;margin:10px 0 0}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:28px;margin-top:22px}
+.fig{position:relative;min-height:340px}.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+#big{height:min(58vh,520px);min-height:340px}
+.small{height:250px}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute);margin:8px 0 0}
+.key i{display:inline-block;width:22px;height:0;border-top:3px solid var(--ink);vertical-align:middle;margin-right:6px}
+.key i.r{border-top:2px solid var(--rep)}.key i.t{border-top:3px dashed var(--th)}
+form{display:grid;gap:12px;align-content:start}
+fieldset{border:1px solid var(--line);border-radius:10px;padding:10px 12px 12px;margin:0;display:grid;gap:10px}
+legend{font-weight:600;font-size:14px;padding:0 4px}
+label{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:4px 10px;align-items:center;font-size:14px}
+label.wide{grid-template-columns:minmax(0,1fr)}
+label small{grid-column:1/-1;color:var(--mute);font-size:13px;line-height:1.35}
+input,select,button{font:inherit;font-size:16px}
+input,select{width:100%;min-height:40px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);text-align:right}
+select{text-align:left}
+input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--th);outline-offset:2px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+button{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--acc);background:var(--acc);color:var(--acci);font-weight:600;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink)}
+.res{background:var(--mint);color:var(--minti)}
+input[type=checkbox],input[type=radio],input[type=range]{accent-color:var(--acc)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px 24px;margin:14px 0 18px}
+.stats b{display:block;font:700 clamp(24px,3vw,32px)/1.1 "Space Grotesk",sans-serif;white-space:nowrap}
+.stats span{font-size:14px}
+.checks{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.checks li{background:color-mix(in srgb,var(--bg) 55%,transparent);border-radius:8px;padding:10px 12px;font-size:15px}
+.checks li b{font-weight:600}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:18px}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:26px}
+.notes p,.notes li{max-width:70ch}
+.eq{font-family:"Space Grotesk",sans-serif;background:var(--field);border-radius:8px;padding:8px 12px;overflow-x:auto;white-space:nowrap}
+.fine{font-size:13px;color:var(--mute)}
+#msg{font-size:14px;color:var(--mute);min-height:1.4em}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}@media(max-width:1100px){.pair{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.res{transition:background .4s}}
+</style>
+</head>
+<body>
+<div id="pjc-hdr" style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;max-width:1240px;margin:0 auto 1cm;padding:6px max(5vw,16px);font:10pt/1.4 Helvetica,Arial,sans-serif;color:inherit"><span>Professor Joe Cain</span><a href="https://profjoecain.net" style="color:inherit;text-decoration:none">profjoecain.net</a></div>
+<header class="band"><div class="wrap">
+<h1>Wright 3.0</h1>
+<p class="lede"><strong>Wright 3.0</strong>: Models and notation follow Wright's papers of 1922 to 1948. Each faint line is one population of <i>N</i> breeding individuals. Every generation, mutation, migration and selection nudge the frequency <i>q</i> of gene A, then chance sampling of 2<i>N</i> genes for the next generation makes it drift.</p>
+<p class="lede"><strong>Instructions</strong>: Select values for variables in the righthand sidebar. Press Run.</p>
+<p class="lede">A <a href="https://profjoecain.net/wright-3-mathematical-population-genetics-interactive-simulation/" style="color:inherit">User Manual</a> is available.</p>
+
+<div class="main">
+<section>
+<div class="fig" id="big"><canvas id="cBig" aria-label="Gene frequency over generations"></canvas></div>
+<div class="key"><span><i class="r"></i>Replicate populations</span><span><i></i>Mean of all replicates</span><span><i class="t"></i>Expected path with no drift (N infinite)</span></div>
+<p id="msg"></p>
+<div class="pair">
+<div><h3>Heterozygosis over time</h3><p class="fine">Wright's word for what is now called heterozygosity. Average 2q(1−q) across replicates (solid line), with Wright's 1931 decay rate H₀(1 − 1/2N)<sup>t</sup> when drift is the only force (purple dashes).</p><div class="fig small"><canvas id="cH"></canvas></div></div>
+<div><h3>Where the populations ended up</h3><p class="fine">Bars: share of replicates in each frequency class at the last generation. Purple: Wright's distribution φ(q) (1931, 1937), shown when mutation or migration keeps both genes in play.</p><div class="fig small"><canvas id="cD"></canvas></div></div>
+</div>
+</section>
+
+<form id="f" autocomplete="off">
+<div class="btns"><button type="submit">Run</button><button type="button" class="ghost" id="again">New seed and run</button><button type="button" class="ghost" id="copy">Copy data</button></div>
+<label class="wide"><span>Start from a preset</span><select id="preset"></select></label>
+<fieldset><legend>Population</legend>
+<label><span>Effective size, <i>N</i></span><input id="N" type="number" min="2" max="100000" step="1"><small>Wright's effective population number. 2N genes are sampled each generation.</small></label>
+<label><span>Starting frequency, <i>q</i>₀</span><input id="q0" type="number" min="0" max="1" step="0.01"><small>Share of genes that are A at the start (0 to 1).</small></label>
+</fieldset>
+<fieldset><legend>Selection</legend>
+<label><span>Selection coefficient, <i>s</i></span><input id="s" type="number" min="-5" max="1" step="0.001"><small>Rates of reproduction (1931): AA = 1, Aa = 1−hs, aa = 1−s. Positive s favours A; negative s favours a.</small></label>
+<label><span>Dominance, <i>h</i></span><input id="h" type="number" min="-2" max="3" step="0.05"><small>Wright's h: 0 a is completely recessive; 0.5 no dominance; 1 a is dominant. With positive s, below 0 favours the heterozygote.</small></label>
+</fieldset>
+<fieldset><legend>Mutation and migration</legend>
+<label><span>Mutation A→a, <i>u</i></span><input id="u" type="number" min="0" max="0.5" step="0.0001"></label>
+<label><span>Mutation a→A, <i>v</i></span><input id="v" type="number" min="0" max="0.5" step="0.0001"><small>Rates per gene per generation.</small></label>
+<label><span>Migration rate, <i>m</i></span><input id="m" type="number" min="0" max="1" step="0.0001"><small>Share of each generation's genes that come from outside (Wright's island model).</small></label>
+<label><span>Immigrant frequency, <i>q</i><sub>m</sub></span><input id="qm" type="number" min="0" max="1" step="0.01"><small>Frequency of A among immigrants: the species as a whole.</small></label>
+</fieldset>
+<fieldset><legend>Run</legend>
+<label><span>Generations</span><input id="T" type="number" min="1" max="20000" step="1"></label>
+<label><span>Replicate populations</span><input id="R" type="number" min="1" max="1000" step="1"><small>Up to 60 are drawn; all are used for the results.</small></label>
+<label><span>Random seed</span><input id="seed" type="number" min="1" step="1"><small>Same seed, same result. Change it for a fresh run.</small></label>
+</fieldset>
+</form>
+</div>
+</div></header>
+
+<section class="band res"><div class="wrap">
+<h2>Results and theory checks</h2>
+<div class="stats" id="stats"></div>
+<ul class="checks" id="checks"></ul>
+</div></section>
+
+
+<section class="band" style="border-top:1px solid var(--line)"><div class="wrap notes">
+<div><h2>What happens each generation</h2>
+<p>For each population the page applies Wright's systematic pressures in turn, then the random sampling that he called the effect of inbreeding, or drift.</p>
+<p class="eq">Mutation: q → q(1 − u) + v(1 − q)</p>
+<p class="eq">Migration: q → (1 − m)q + m·q<sub>m</sub></p>
+<p class="eq">Selection: q → [q² + q(1−q)(1−hs)] / w̄</p>
+<p class="eq">Drift: draw 2N genes at random, q → (number of A) / 2N</p>
+<p>Here w̄ = q² + 2q(1−q)(1−hs) + (1−q)²(1−s) is the mean selective value of the population. The selection step is the same as Wright's Δq = [q(1−q)/2w̄]·dw̄/dq (1937). Wright adds the pressures together as a single Δq, which he notes is accurate when the rates are small; the page applies them one after another, and at small rates the difference is negligible. The last step is the binomial sampling Wright used in "Evolution in Mendelian Populations" (1931). The purple dashed path in the main chart runs the first three steps without the last.</p></div>
+<div><h2>Wright's notation</h2>
+<ul>
+<li><i>q</i>: gene frequency; <i>N</i>: effective population number (1931, 1938).</li>
+<li><i>u</i>, <i>v</i>: mutation rates; <i>m</i>, <i>q</i><sub>m</sub>: migration rate and immigrant gene frequency (1931). From 1937 he writes the whole species' frequency as q<sub>t</sub>.</li>
+<!-- STS stands for 'science and technology studies' and UCL stands for 'University College London'. -->
+<li><i>s</i>, <i>h</i>: selection against aa and the share of it that falls on Aa. Wright has aa, Aa and AA reproduce in the ratio (1−s) : (1−hs) : 1 (1929, 1931).</li>
+<li>4<i>Ns</i>: in this product Wright counts <i>s</i> per gene, not per homozygote. With no dominance the selection on the gene is half of the <i>s</i> entered here (1931), so the page reports 4N(s/2).</li>
+<li><i>F</i>: Wright's inbreeding coefficient (written <i>f</i> in 1922). The variance of <i>q</i> among populations at equilibrium is q̄(1−q̄)/(4Nm + 1) with migration and q̄(1−q̄)/(4N(u+v) + 1) with mutation (1931). In 1943 he gives the island model its name and writes F = 1/(4Nm + 1).</li>
+<li>φ(q) = C·w̄<sup>2N</sup>·q<sup>4N(m·q<sub>m</sub>+v)−1</sup>(1−q)<sup>4N(m(1−q<sub>m</sub>)+u)−1</sup>, Wright's distribution at equilibrium. In 1931 the selection term is e<sup>4Nsq</sup>, for selection on the gene without dominance; the general form with w̄<sup>2N</sup> is from 1937.</li>
+</ul>
+<p class="fine">Only Wright's work from 1922 to 1948 is used. Later results, such as Kimura's fixation formulas and Wright's 1951 F-statistics, are left out on purpose. For speed, large samples (more than about 30 expected copies of the rarer gene) use the normal approximation to the binomial.</p></div>
+</div></section>
+
+<footer class="band" style="border-top:1px solid var(--line)"><div class="wrap"><p class="fine" style="margin:0;max-width:90ch">This simulation is based on Sewall Wright’s publications between 1922-1948 as published in William Provine (ed) (1986). <i>Evolution: Selected Papers</i>.</p><p class="fine" style="margin:.8em 0 0;max-width:90ch">This simulation was created using Claude Opus 5.6 in December 2026 by Professor Joe Cain &lt;<a href="https://profjoecain.net" style="color:inherit">https://profjoecain.net</a>&gt;. It is copyright Joe Cain 2026. This simulation is available to use under Creative Commons CC BY-NC-ND 4.0.</p></div></footer>
+
+<script>
+/* Provine (1986) was scanned using RICOH FI-8170. */
+{
+const $=id=>document.getElementById(id);
+const F=["N","q0","s","h","u","v","m","qm","T","R","seed"];
+const P=[
+{n:"Pure drift (Wright 1931)",N:50,q0:0.5,s:0,h:0.5,u:0,v:0,m:0,qm:0.5,T:200,R:40},
+{n:"Selection against drift",N:100,q0:0.05,s:0.04,h:0.5,u:0,v:0,m:0,qm:0.5,T:400,R:40},
+{n:"Favourable recessive",N:200,q0:0.05,s:0.05,h:1,u:0,v:0,m:0,qm:0.5,T:600,R:40},
+{n:"Heterozygote advantage",N:100,q0:0.1,s:0.04,h:-1,u:0,v:0,m:0,qm:0.5,T:400,R:40},
+{n:"Mutation and drift, 4Nu = 0.4",N:100,q0:0.5,s:0,h:0.5,u:0.001,v:0.001,m:0,qm:0.5,T:3000,R:200},
+{n:"Island model, 4Nm = 2 (1931, 1940)",N:100,q0:0.5,s:0,h:0.5,u:0,v:0,m:0.005,qm:0.5,T:1500,R:200},
+{n:"Island model, 4Nm = 0.2",N:100,q0:0.5,s:0,h:0.5,u:0,v:0,m:0.0005,qm:0.5,T:6000,R:200},
+{n:"Selection, migration and drift",N:100,q0:0.5,s:0.02,h:0.5,u:0,v:0,m:0.0025,qm:0.3,T:2000,R:200}];
+$("preset").innerHTML=P.map((p,i)=>`<option value="${i}">${p.n}</option>`).join("")+'<option value="-1">Your own settings</option>';
+function setP(i){const p=P[i];for(const k of F)if(k in p)$(k).value=p[k];}
+$("seed").value=1931;setP(0);
+let saved=null;try{saved=JSON.parse(localStorage.getItem("wrightSim3")||"null")}catch(e){}
+if(saved){for(const k of F)if(saved[k]!=null)$(k).value=saved[k];$("preset").value=saved.preset??0}
+
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+let R1=rng(1),spare=null;
+function gauss(){if(spare!==null){const g=spare;spare=null;return g}let a,b,r;do{a=2*R1()-1;b=2*R1()-1;r=a*a+b*b}while(r>=1||r===0);const k=Math.sqrt(-2*Math.log(r)/r);spare=b*k;return a*k}
+function binom(n,p){if(p<=0)return 0;if(p>=1)return n;const fl=p>.5,pp=fl?1-p:p;let x=0;
+ if(n*pp<30){const lq=Math.log(1-pp);let sum=0;for(;;){sum+=Math.ceil(Math.log(1-R1())/lq);if(sum>n)break;x++}}
+ else{x=Math.round(n*pp+Math.sqrt(n*pp*(1-pp))*gauss());x=Math.max(0,Math.min(n,x))}
+ return fl?n-x:x}
+function step(q,o){q=q*(1-o.u)+o.v*(1-q);q=(1-o.m)*q+o.m*o.qm;
+ if(o.s){const p=1-q,wa=Math.max(0,1-o.h*o.s),w=q*q+2*q*p*wa+p*p*(1-o.s);if(w>0)q=(q*q+q*p*wa)/w}
+ return Math.min(1,Math.max(0,q))}
+function read(){const o={};for(const k of F)o[k]=parseFloat($(k).value);
+ o.N=Math.max(2,Math.min(100000,Math.round(o.N||2)));o.T=Math.max(1,Math.min(20000,Math.round(o.T||1)));o.R=Math.max(1,Math.min(1000,Math.round(o.R||1)));
+ for(const k of["q0","u","v","m","qm"])o[k]=Math.max(0,Math.min(1,o[k]||0));o.s=o.s||0;o.h=isNaN(o.h)?.5:o.h;o.seed=Math.round(o.seed||1);
+ o.s=Math.min(1,o.s);return o}
+
+let D=null;
+function run(){const o=read();R1=rng(o.seed);spare=null;const n2=2*o.N,T=o.T,R=o.R;
+ const Q=new Float32Array(R*(T+1)),mean=new Float64Array(T+1),H=new Float64Array(T+1),det=new Float64Array(T+1);
+ let d=o.q0;det[0]=d;for(let t=1;t<=T;t++){d=step(d,o);det[t]=d}
+ for(let r=0;r<R;r++){let q=o.q0;Q[r*(T+1)]=q;for(let t=1;t<=T;t++){q=binom(n2,step(q,o))/n2;Q[r*(T+1)+t]=q}}
+ for(let t=0;t<=T;t++){let a=0,h=0;for(let r=0;r<R;r++){const q=Q[r*(T+1)+t];a+=q;h+=2*q*(1-q)}mean[t]=a/R;H[t]=h/R}
+ D={o,Q,mean,H,det};try{localStorage.setItem("wrightSim3",JSON.stringify({...o,preset:$("preset").value}))}catch(e){}
+ report();drawAll()}
+
+function phi(o,bins){const a=4*o.N*(o.m*o.qm+o.v),b=4*o.N*(o.m*(1-o.qm)+o.u);if(a<=0||b<=0)return null;
+ // each cell integrates q^(a-1) (or (1-q)^(b-1)) exactly, so the steep ends of a U-shaped curve are not lost
+ const K=60,M=bins*K,lw=[];let mx=-Infinity;const cell=(x,k)=>{const hi=(x+1)/M,lo=x/M;return k*Math.log(hi)+(lo>0?Math.log(-Math.expm1(k*Math.log(lo/hi))):0)-Math.log(k)};
+ for(let i=0;i<M;i++){const q=(i+.5)/M,p=1-q,w=q*q+2*q*p*Math.max(0,1-o.h*o.s)+p*p*(1-o.s);const l=(q<.5?cell(i,a)+(b-1)*Math.log(p):cell(M-1-i,b)+(a-1)*Math.log(q))+2*o.N*Math.log(w);lw.push(l);if(l>mx)mx=l}
+ const e=new Array(bins).fill(0);let tot=0;lw.forEach((l,i)=>{const x=Math.exp(l-mx);e[Math.floor(i/K)]+=x;tot+=x});return e.map(x=>x/tot)}
+function hist(o,bins){const T=o.T,c=new Array(bins).fill(0);for(let r=0;r<o.R;r++){const q=D.Q[r*(T+1)+T];c[Math.min(bins-1,Math.floor(q*bins))]++}return c.map(x=>x/o.R)}
+
+const f=(x,d=3)=>Number.isFinite(x)?(Math.abs(x)>=1e-3||x===0?x.toFixed(d):x.toExponential(1)):"–";
+function report(){const {o,Q,mean,H,det}=D,T=o.T;let fix=0,lost=0,v=0;
+ for(let r=0;r<o.R;r++){const q=Q[r*(T+1)+T];if(q===1)fix++;else if(q===0)lost++;v+=(q-mean[T])**2}v/=o.R;
+ const neutral=!o.s&&!o.u&&!o.v&&!o.m,flow=o.u+o.v+o.m;
+ $("stats").innerHTML=[[f(mean[T]),"mean q at generation "+T],[f(det[T]),"expected q with no drift"],[`${fix} / ${lost}`,`fixed / lost, of ${o.R} populations`],[f(H[T]),"mean heterozygosis at the end"]].map(s=>`<div><b>${s[0]}</b><span>${s[1]}</span></div>`).join("");
+ const c=[];
+ if(neutral){c.push(`<b>Mean stays put.</b> With drift alone the expected q never changes, so the mean should stay near q₀ = ${f(o.q0)}. Observed: ${f(mean[T])}.`);
+  c.push(`<b>Chance of fixation equals q₀.</b> Once every population has fixed or lost A, the share fixed should be about ${f(o.q0)}. Observed so far: ${f(fix/o.R)} fixed, with ${o.R-fix-lost} still mixed.`);
+  const th=H[0]*Math.pow(1-1/(2*o.N),T);c.push(`<b>Heterozygosis falls by 1/2N each generation</b> (Wright 1931). Expected at the end: ${f(th)}. Observed: ${f(H[T])}.`)}
+ else c.push(`<b>Mean against the no-drift path.</b> In large populations the mean follows the purple dashed line. With N = ${o.N} drift can pull it away, most where 4Ns is small or the path depends on rare genes. Mean ${f(mean[T])} against ${f(det[T])}.`);
+ if(o.s){const S=2*o.N*o.s,A=Math.abs(S),het=(o.s>0&&o.h<0)||(o.s<0&&o.h>1);
+  if(het)c.push(`<b>The heterozygote is favoured.</b> Selection against both homozygotes holds q near Wright's equilibrium (1−h)/(1−2h) = ${f((1-o.h)/(1-2*o.h))} (1931), and drift scatters the populations around it.`);
+  else c.push(`<b>4Ns = ${f(S,1)}</b>, with s counted per gene as Wright does (half the s entered here). Below 1 he expects chance to fix one gene or the other largely regardless of selection (1939, 1940). In 1931 he puts most of the effect of selection between about 0.5 and 16. ${o.h!==.5?"Wright gave these figures for a gene without dominance. A rare recessive feels selection far less than they suggest.":A<1?"Here chance should largely decide.":A<16?"Here selection and chance both matter.":"Here selection should dominate."}`)}
+ if(flow>0){const Fw=1/(4*o.N*flow+1),eqT=1/(flow+1/(2*o.N)),qb=mean[T];const Fo=qb>0&&qb<1?v/(qb*(1-qb)):NaN;
+  c.push(`<b>Spread between populations.</b> At equilibrium Wright expects the variance of q, divided by q̄(1−q̄), to be 1/(4N(m+u+v)+1) = ${f(Fw)} (1931, 1937), the quantity he later writes as F (1943). Observed: ${f(Fo)}. ${o.s?"The formula leaves selection out, so expect a difference here. ":""}${T<3*eqT?`Equilibrium takes roughly ${Math.round(3*eqT)} generations here, so run longer for a fair test.`:"The run is long enough to be near equilibrium."}`);
+  const a=4*o.N*(o.m*o.qm+o.v),b=4*o.N*(o.m*(1-o.qm)+o.u);if(a>0&&b>0)c.push(`<b>Shape of the distribution.</b> 4N(m·q<sub>m</sub>+v) = ${f(a,2)} and 4N(m(1−q<sub>m</sub>)+u) = ${f(b,2)}. Without selection, Wright's φ(q) is U-shaped when both are below 1, so populations sit near fixation or loss. When both are above 1 it has a single hump, and when both equal 1 it is flat. Selection tilts it towards the favoured gene.`)}
+ $("checks").innerHTML=c.map(x=>`<li>${x}</li>`).join("");
+ $("msg").textContent=o.R>60?`Showing 60 of ${o.R} replicate lines; the mean uses all of them.`:""}
+
+const probe=document.createElement("span");probe.style.display="none";document.body.appendChild(probe);
+const css=n=>{probe.style.color=`var(${n})`;return getComputedStyle(probe).color||"#000"};
+function prep(cv){const W=cv.clientWidth,Hh=cv.clientHeight,r=devicePixelRatio||1;cv.width=W*r;cv.height=Hh*r;const x=cv.getContext("2d");x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,W,Hh);return{x,W,H:Hh}}
+function axes(g,T,ymax,yl,xl){const {x,W,H}=g,B=36,Tp=12;x.font="13px Inter,sans-serif";let tw=0;for(let i=0;i<=4;i++)tw=Math.max(tw,x.measureText(String(+(ymax*i/4).toFixed(3))).width);const L=Math.max(W<520?40:52,Math.ceil(tw)+34),Rt=Math.max(12,Math.ceil(x.measureText(String(T)).width/2)+4);const sx=t=>L+(W-L-Rt)*t/T,sy=y=>H-B-(H-B-Tp)*y/ymax;
+ x.strokeStyle=css("--line");x.fillStyle=css("--mute");x.font="13px Inter,sans-serif";x.lineWidth=1;
+ for(let i=0;i<=4;i++){const y=ymax*i/4,Y=Math.round(sy(y))+.5;x.beginPath();x.moveTo(L,Y);x.lineTo(W-Rt,Y);x.stroke();x.textAlign="right";x.textBaseline="middle";x.fillText(+y.toFixed(3),L-6,Y)}
+ const nt=T===1?5:W<520?3:6;x.textAlign="center";x.textBaseline="top";for(let i=0;i<=nt;i++){const t=T>=nt?Math.round(T*i/nt):T*i/nt;x.fillText(T>=nt?t:+t.toFixed(2),sx(t),H-B+6)}
+ x.textAlign="right";x.fillText(xl,W-Rt,H-16);x.save();x.translate(12,Tp+(H-B-Tp)/2);x.rotate(-Math.PI/2);x.textAlign="center";x.textBaseline="middle";x.fillText(yl,0,0);x.restore();return{sx,sy,L,B,Tp,Rt}}
+function path(x,arr,off,T,sx,sy,stride){x.beginPath();for(let t=0;t<=T;t+=stride){const X=sx(t),Y=sy(arr[off+t]);t?x.lineTo(X,Y):x.moveTo(X,Y)}if((T%stride))x.lineTo(sx(T),sy(arr[off+T]));x.stroke()}
+function drawBig(){const g=prep($("cBig"));if(!D)return;const {o,Q,mean,det}=D,T=o.T,{sx,sy}=axes(g,T,1,"gene frequency q","generation"),x=g.x;
+ const st=Math.max(1,Math.floor(T/(g.W*1.5)));x.lineWidth=1.3;x.strokeStyle=css("--rep");x.lineJoin="round";
+ for(let r=0;r<Math.min(o.R,60);r++)path(x,Q,r*(T+1),T,sx,sy,st);
+ x.setLineDash([7,5]);x.lineWidth=2.5;x.strokeStyle=css("--th");path(x,det,0,T,sx,sy,st);x.setLineDash([]);
+ x.lineWidth=3;x.strokeStyle=css("--ink");path(x,mean,0,T,sx,sy,st)}
+const nice=v=>[.1,.2,.4,.6,.8,1].find(c=>c>=v-1e-9)||1;
+function drawH(){const g=prep($("cH"));if(!D)return;const {o,H}=D,T=o.T,ym=nice(Math.max(...H)),{sx,sy}=axes(g,T,ym,"heterozygosis","generation"),x=g.x,st=Math.max(1,Math.floor(T/(g.W*1.5)));
+ if(!o.s&&!o.u&&!o.v&&!o.m){const th=new Float64Array(T+1).map((_,t)=>H[0]*Math.pow(1-1/(2*o.N),t));x.setLineDash([7,5]);x.lineWidth=2.5;x.strokeStyle=css("--th");path(x,th,0,T,sx,sy,st);x.setLineDash([])}
+ x.lineWidth=2.5;x.strokeStyle=css("--ink");path(x,H,0,T,sx,sy,st)}
+function drawD(){const g=prep($("cD"));if(!D)return;const o=D.o,bins=20,h=hist(o,bins),e=phi(o,bins),ym=nice(Math.max(...h,...(e||[0])));
+ const {x,W}=g,{sy,L,Rt}=axes(g,1,ym,"share of replicates","final q"),bw=(W-L-Rt)/bins;
+ x.fillStyle=css("--rep");h.forEach((v,i)=>{x.fillRect(L+i*bw+1,sy(v),bw-2,sy(0)-sy(v))});
+ if(e){x.strokeStyle=css("--th");x.fillStyle=css("--th");x.lineWidth=2.5;x.beginPath();e.forEach((v,i)=>{const X=L+(i+.5)*bw;i?x.lineTo(X,sy(v)):x.moveTo(X,sy(v))});x.stroke();e.forEach((v,i)=>{x.beginPath();x.arc(L+(i+.5)*bw,sy(v),3,0,7);x.fill()})}}
+function drawAll(){drawBig();drawH();drawD()}
+const ro=new ResizeObserver(()=>drawAll());["cBig","cH","cD"].forEach(i=>ro.observe($(i)));
+new MutationObserver(drawAll).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",drawAll);
+
+$("preset").addEventListener("change",e=>{const i=+e.target.value;if(i>=0){setP(i);run()}});
+F.forEach(k=>$(k).addEventListener("input",()=>{if(k!=="seed")$("preset").value=-1}));
+$("f").addEventListener("submit",e=>{e.preventDefault();run()});
+$("again").addEventListener("click",()=>{$("seed").value=1+Math.floor(Math.random()*99999);run()});
+$("copy").addEventListener("click",async()=>{if(!D)return;const {o,Q,mean,det,H}=D,T=o.T,R=Math.min(o.R,100);
+ let s="generation,mean_q,no_drift_q,mean_H,"+Array.from({length:R},(_,r)=>"rep"+(r+1)).join(",")+"\n";
+ for(let t=0;t<=T;t++){s+=[t,mean[t].toFixed(5),det[t].toFixed(5),H[t].toFixed(5)].concat(Array.from({length:R},(_,r)=>Q[r*(T+1)+t].toFixed(4))).join(",")+"\n"}
+ try{await navigator.clipboard.writeText(s);$("msg").textContent="Copied as CSV (up to 100 replicates). Paste it into a spreadsheet."}catch(e){$("msg").textContent="Your browser blocked copying."}});
+run();
+}
+</script>
+</body>
+</html>
